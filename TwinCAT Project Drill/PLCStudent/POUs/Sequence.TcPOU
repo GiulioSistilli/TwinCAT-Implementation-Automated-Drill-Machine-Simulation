@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="Sequence" Id="{767b2fc2-97fd-46e9-9341-0b0759801910}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM Sequence
+VAR
+	nState : INT := 0;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE nState OF
+
+    0:  // 1. Reset all movement steps EXCEPT the one that holds the Home position
+    	GVL.mxStepAout := FALSE; 
+    	GVL.mxStepAin := FALSE;
+    	GVL.mxStepBin := FALSE;    
+    	GVL.mxStepDrillDown := FALSE; 
+    	GVL.mxStepDrillUp := FALSE;
+
+    	// the PLC will push Slider B to its Home position so the sequence can start.
+    	GVL.mxStepBout := TRUE; 
+
+    	IF GVL.mxAutoRunOk AND GVL.mxReadyToStart THEN
+        	nState := 10;
+    	END_IF
+
+    10: // --- STEP 1: SLIDER A OUT ---
+        GVL.mxStepAout := TRUE;
+        IF ControlFBD.ixSliderAout THEN 
+            GVL.mxStepAout := FALSE; 
+            nState := 20;
+        END_IF
+
+    20: // --- STEP 2: DRILL DOWN ---
+        GVL.mxStepDrillDown := TRUE;
+        IF ControlFBD.ixDrillDown THEN 
+            GVL.mxStepDrillDown := FALSE; 
+            nState := 30;
+        END_IF
+
+    30: // --- STEP 3: DRILL UP ---
+        GVL.mxStepDrillUp := TRUE;
+        IF ControlFBD.ixDrillUp THEN 
+            GVL.mxStepDrillUp := FALSE; 
+            nState := 40;
+        END_IF
+
+    40: // --- STEP 4: SLIDER A IN & SLIDER B OUT ---
+        GVL.mxStepAin := TRUE;
+        GVL.mxStepBout := TRUE;
+        IF ControlFBD.ixSliderAin AND ControlFBD.ixSliderBout THEN 
+            GVL.mxStepAin := FALSE; 
+            nState := 50;
+        END_IF
+
+    50: // --- STEP 5: SLIDER B IN ---
+        GVL.mxStepBout := FALSE;
+        GVL.mxStepBin := TRUE;  
+        
+        IF ControlFBD.ixSliderBin THEN 
+            nState := 60; 
+        END_IF
+
+    60: // --- STEP 6: CLEANUP ---
+        GVL.mxStepBin := FALSE;   
+        GVL.mxAutoRunOk := FALSE; 
+        nState := 0;            
+
+END_CASE
+
+// --- SAFETY INTERRUPT ---
+IF NOT GVL.mxEmergencyStopOk OR NOT GVL.mxSafetyOk OR NOT ControlFBD.ixAuto THEN
+    nState := 0;
+    GVL.mxAutoRunOk := FALSE;
+    // Reset all bridge variables
+    GVL.mxStepAout := FALSE; GVL.mxStepAin := FALSE;
+    GVL.mxStepBout := FALSE; GVL.mxStepBin := FALSE;
+    GVL.mxStepDrillDown := FALSE; GVL.mxStepDrillUp := FALSE;
+END_IF]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

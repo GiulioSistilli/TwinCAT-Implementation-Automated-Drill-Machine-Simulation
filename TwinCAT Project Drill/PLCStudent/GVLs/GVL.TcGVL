@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL" Id="{07c250ef-c8b6-43c6-8b87-117c527115f5}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+    mxEmergencyStopOk : BOOL;
+    mxHomePosOk       : BOOL;
+    mxReadyToStart    : BOOL;
+    mxStepAout, mxStepAin : BOOL;
+    mxStepBout, mxStepBin : BOOL;
+    mxStepDrillDown, mxStepDrillUp : BOOL;
+	mxAutoRunOk : BOOL;
+	mxSafetyOk : BOOL;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>
