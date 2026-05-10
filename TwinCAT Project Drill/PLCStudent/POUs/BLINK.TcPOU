@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="BLINK" Id="{0f7a83bf-d144-473a-a7cf-8cd252174a65}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK BLINK
+VAR_INPUT
+
+	Enable   : BOOL; 
+    TimeOff  : TIME; 
+    TimeOn   : TIME; 
+
+END_VAR
+VAR_OUTPUT
+	Out      : BOOL;
+END_VAR
+VAR
+	T1 : TON; 
+    T2 : TON; 
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// T1 controls the "OFF" time, T2 controls the "ON" time
+T1(IN := Enable AND NOT T2.Q, PT := TimeOff);
+T2(IN := T1.Q, PT := TimeOn);
+
+// The output is TRUE while T1 has finished but T2 is still counting
+Out := T1.Q;]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>
